@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mural digital interactivo — Revoluciones atlánticas y su eco en Colombia</title>
+<style>
+:root{
+  --bg:#f6f7f9;
+  --surface:#ffffff;
+  --ink:#22242a;
+  --muted:#5f6572;
+  --primary:#2e5aac;
+  --accent:#7c8aa6;
+  --line:#e6e8ee;
+  --shadow:0 10px 30px rgba(12,18,28,.08);
+  --radius:18px;
+  --transition: all 0.25s ease-in-out; /* MEJORA: Variable para transiciones */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;scroll-behavior:smooth;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif}
+body.modal-open{overflow:hidden;} /* MEJORA: Evita el scroll del fondo cuando un modal está abierto */
+a{color:var(--primary);text-decoration:none;transition: var(--transition);}
+a:hover{text-decoration:underline; opacity:0.85;}
+.container{max-width:1180px;margin:0 auto;padding:24px}
+.header{
+  position:sticky;top:0;z-index:1000;background:rgba(246,247,249,.85);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.header .nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.nav .links a{padding:10px 14px;border-radius:10px; transition: var(--transition);}
+.nav .links a:hover{background:#eef1f6; text-decoration: none;}
+.brand{display:flex;gap:12px;align-items:center}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#e9edf5,#cfd7e6);display:grid;place-items:center;color:var(--primary);font-weight:800;box-shadow:var(--shadow)}
+.hero{
+  padding:64px 0; display:grid; gap:18px; align-items:center
+}
+.hero .card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); 
+  box-shadow:var(--shadow); padding:28px; display:grid; gap:16px
+}
+.cta{
+  display:inline-flex; align-items:center; gap:10px; padding:12px 18px; border-radius:14px;
+  background:var(--primary); color:white; font-weight:600; box-shadow:var(--shadow); transition: var(--transition);
+}
+.cta:hover{opacity:.92; text-decoration: none;}
+.grid{display:grid; gap:18px;}
+@media(min-width:900px){
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px; box-shadow:var(--shadow); transition: var(--transition);
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(12,18,28,.1); } /* MEJORA: Efecto hover sutil */
+h1{font-size:clamp(28px,3.2vw,44px);margin:0;color:var(--primary)}
+h2{font-size:clamp(22px,2.4vw,30px);margin:0 0 12px}
+h3{margin:10px 0}
+p.lead{color:var(--muted);font-size:18px}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2f8;color:#3b4a6b;font-weight:600;font-size:12px}
+.footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,15,20,.6);z-index:2000; opacity:0; transition:opacity .3s ease;}
+.modal.active{display:flex; opacity:1;}
+.modal .panel{max-width:680px;background:var(--surface);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);padding:22px; transform:scale(0.95); transition:transform .3s ease;}
+.modal.active .panel{transform:scale(1);}
+.modal .panel h3{margin-top:0}
+.modal .actions{display:flex;justify-content:flex-end;margin-top:10px}
+.btn{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#f4f6fb;cursor:pointer; transition: var(--transition);}
+.btn:hover{background:#edf0f7; border-color: #cdd3e0;}
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:3px;background:var(--line); border-radius:3px;}
+.event{position:relative;padding:10px 0 20px 24px;}
+.event:last-child { padding-bottom: 10px; }
+.event::before{content:"";position:absolute;left:-4px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--surface); border:3px solid var(--primary); transition: var(--transition);}
+.event:hover::before { transform: scale(1.2); }
+.event .event-actions{margin-top:8px}
+.toggle{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.switch{position:relative;width:54px;height:30px;background:#dde3ee;border-radius:999px;cursor:pointer;border:1px solid var(--line)}
+.knob{position:absolute;top:2px;left:3px;width:24px;height:24px;border-radius:50%;background:white;box-shadow:var(--shadow);transition:var(--transition)}
+.switch.active{background:var(--primary)}
+.switch.active .knob{transform:translateX(23px);}
+.mapbox{height:320px; border-radius:16px; border:1px solid var(--line); background-color: #fafbfe; margin-top: 16px; overflow:hidden;}
+.mapbox img { width: 100%; height: 100%; object-fit: cover; border-radius:16px; }
+.flow{display:grid;gap:12px}
+.flow .row{display:flex;gap:12px;flex-wrap:wrap}
+.node{flex:1 1 180px;min-height:90px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;box-shadow:var(--shadow)}
+.node .num{position:absolute;top:8px;right:10px;font-weight:800;color:#8a93a5;font-size:12px}
+.node .open{margin-top:10px}
+.small{font-size:13px;color:var(--muted)}
+kbd{background:#eef1f7;border:1px solid var(--line);border-bottom-color:#cdd3e0;border-radius:6px;padding:2px 6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#toTop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;font-size:20px;opacity:0;visibility:hidden;transition:var(--transition);transform:translateY(10px);}
+#toTop.show{opacity:1;visibility:visible;transform:translateY(0);}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="container nav">
+    <div class="brand">
+      <div class="logo">MR</div>
+      <div>
+        <div class="small">Mural digital interactivo</div>
+        <strong>Revoluciones atlánticas y su eco en Colombia</strong>
+      </div>
+    </div>
+    <nav class="links small">
+      <a href="#inicio">Inicio</a>
+      <a href="#ideas">Sección 1</a>
+      <a href="#revoluciones">Sección 2</a>
+      <a href="#restauracion">Sección 3</a>
+      <a href="#eco">Sección 4</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+  </div>
+</header>
+<main id="inicio" class="container hero">
+  <section class="card">
+    <span class="badge">Proyecto ABP • Recuperación</span>
+    <h1>Las revoluciones atlánticas y su eco en Colombia</h1>
+    <p class="lead">Explora ideas, procesos y consecuencias desde la Ilustración hasta la Independencia de Colombia (1776–1830). Interactúa con botones, línea del tiempo, mapa y diagrama causa‑efecto.</p>
+    <div class="small">Autor: <strong>Thomas Ramírez Gaviria</strong> • 2025</div>
+    <div>
+      <a class="cta" href="#ideas">Iniciar recorrido</a>
+    </div>
+  </section>
+  <section class="grid cols-2">
+    <div class="card">
+      <h3>Estructura del mural</h3>
+      <ul class="small">
+        <li>Sección 1: <em>Las Ideas</em> (Ilustración).</li>
+        <li>Sección 2: <em>Las Revoluciones</em> (EE.UU., Francia, Era Napoleónica).</li>
+        <li>Sección 3: <em>La Restauración</em> (Congreso de Viena, 1830).</li>
+        <li>Sección 4: <em>El eco en América y en Colombia</em> (1808–1830).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Cómo navegar</h3>
+      <p class="small">Haz clic en los elementos interactivos (botones, nodos, interruptores). Usa <kbd>Inicio</kbd> en la barra superior para volver. Botón flotante para subir al principio.</p>
+    </div>
+  </section>
+</main>
+<section id="ideas" class="container">
+  <h2>Sección 1 — Las Ideas (Ilustración)</h2>
+  <p class="small">Haz clic en cada tarjeta para ver una definición breve y una cita.</p>
+  <div class="grid cols-3">
+    <div class="card"><h3>Libertad</h3><p class="small">Derechos naturales y civiles; límite al poder absoluto.</p><div class="actions"><button class="btn" data-modal="m-libertad">Ver más</button></div></div>
+    <div class="card"><h3>Igualdad</h3><p class="small">Igualdad ante la ley; rechazo a privilegios estamentales.</p><div class="actions"><button class="btn" data-modal="m-igualdad">Ver más</button></div></div>
+    <div class="card"><h3>Fraternidad</h3><p class="small">Comunidad política solidaria y reconocimiento de ciudadanía.</p><div class="actions"><button class="btn" data-modal="m-fraternidad">Ver más</button></div></div>
+    <div class="card"><h3>Separación de poderes</h3><p class="small">Ejecutivo, legislativo y judicial para evitar abusos (Montesquieu).</p><div class="actions"><button class="btn" data-modal="m-poderes">Ver más</button></div></div>
+    <div class="card"><h3>Soberanía popular</h3><p class="small">La autoridad emana del pueblo (Rousseau, contrato social).</p><div class="actions"><button class="btn" data-modal="m-soberania">Ver más</button></div></div>
+    <div class="card"><h3>Impacto</h3><p class="small">Constituciones, declaraciones de derechos, opinión pública y prensa.</p><div class="actions"><button class="btn" data-modal="m-impacto">Ver más</button></div></div>
+  </div>
+</section>
+<section id="revoluciones" class="container">
+  <h2>Sección 2 — Las Revoluciones (1776–1815)</h2>
+  <div class="card">
+    <div class="timeline">
+      <div class="event"><strong>1776 — Independencia de EE.UU.</strong><div class="event-actions"><button class="btn" data-modal="m-usa">Abrir ficha</button></div></div>
+      <div class="event"><strong>1789 — Revolución Francesa</strong><div class="event-actions"><button class="btn" data-modal="m-francia">Abrir ficha</button></div></div>
+      <div class="event"><strong>1799–1815 — Era Napoleónica</strong><div class="event-actions"><button class="btn" data-modal="m-napoleon">Abrir ficha</button></div></div>
+    </div>
+  </div>
+</section>
+<section id="restauracion" class="container">
+  <h2>Sección 3 — La Restauración y 1830</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <h3>Mapa de Europa (1812 vs. 1815)</h3>
+      <div class="toggle small">
+        <span>Imperio Napoleónico (1812)</span>
+        <div class="switch" id="mapSwitch" role="switch" aria-checked="false" aria-label="Cambiar vista del mapa"><div class="knob"></div></div>
+        <span>Congreso de Viena (1815)</span>
+      </div>
+      <div class="mapbox">
+        <img id="mapBefore" src="https://upload.wikimedia.org/wikipedia/commons/f/f5/Europe_1812_map_en.png" alt="Mapa de Europa en 1812, bajo el dominio napoleónico" style="display:block;">
+        <img id="mapAfter" src="https://upload.wikimedia.org/wikipedia/commons/a/ac/Europe_1815_map_en.png" alt="Mapa de Europa después del Congreso de Viena en 1815" style="display:none;">
+      </div>
+    </div>
+    <div class="card">
+      <h3>Resumen</h3>
+      <ul class="small">
+        <li><strong>Congreso de Viena (1814–1815):</strong> restaurar monarquías, equilibrio de poder y contención de Francia.</li>
+        <li><strong>Nuevo mapa europeo:</strong> rediseño de fronteras y surgimiento de la Santa Alianza.</li>
+        <li><strong>Revolución de 1830:</strong> oleada liberal/nacional (Francia, Bélgica, Italia) que cuestiona el orden restaurador.</li>
+      </ul>
+      <p class="small">Tensión clave: legitimidad dinástica <em>vs.</em> soberanía popular.</p>
+    </div>
+  </div>
+</section>
+<section id="eco" class="container">
+  <h2>Sección 4 — El eco en América y en Colombia (1808–1830)</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="row">
+        <div class="node"><div class="num">1</div><strong>1808 — Crisis en España</strong><p class="small">Invasión napoleónica; abdicación; vacío de soberanía.</p><button class="btn open" data-modal="m-1808">Leer ficha</button></div>
+        <div class="node"><div class="num">2</div><strong>1810 — Juntas en América</strong><p class="small">Retroversión de la soberanía; juntas locales (Santa Fe, Cartagena, etc.).</p><button class="btn open" data-modal="m-1810">Leer ficha</button></div>
+      </div>
+      <div class="row">
+        <div class="node"><div class="num">3</div><strong>1812 — Constitución de Cádiz</strong><p class="small">Derechos y representación; influencia en América.</p><button class="btn open" data-modal="m-1812">Leer ficha</button></div>
+        <div class="node"><div class="num">4</div><strong>1819–1822 — Campañas libertadoras</strong><p class="small">Boyacá (1819), Carabobo (1821), Pichincha (1822).</p><button class="btn open" data-modal="m-1819">Leer ficha</button></div>
+        <div class="node"><div class="num">5</div><strong>1821–1830 — Gran Colombia</strong><p class="small">Proyecto republicano; tensiones regionales y disolución.</p><button class="btn open" data-modal="m-1830">Leer ficha</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="fuentes" class="container">
+  <h2>Fuentes y ampliación</h2>
+  <div class="grid cols-2">
+    <div class="card">
+      <ul class="small">
+        <li>Declaración de Independencia de EE.UU. (1776) y Constitución (1787).</li>
+        <li>Declaración de los Derechos del Hombre y del Ciudadano (1789).</li>
+        <li>Constitución de Cádiz (1812).</li>
+        <li>Mapas y cronologías del Congreso de Viena (1815).</li>
+        <li>Biblioteca Nacional de Colombia (documentos 1810–1830).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Autoevaluación rápida</h3>
+      <ol class="small">
+        <li>¿Qué principio afirma que el poder proviene del pueblo? — <em>Soberanía popular</em>.</li>
+        <li>¿Qué reforma jurídica difundió Napoleón? — <em>Código Civil</em>.</li>
+        <li>¿Qué buscó el Congreso de Viena? — <em>Restaurar monarquías y equilibrio</em>.</li>
+        <li>¿Qué detonó juntas en 1808–1810? — <em>Crisis de la monarquía española</em>.</li>
+        <li>¿Qué constitución hispánica influyó en América? — <em>Cádiz 1812</em>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="container">
+    <div>Creado por <strong>Thomas Ramírez Gaviria</strong> • 2025</div>
+    <div class="small">Esta es una plantilla HTML navegable. Puedes abrirla en tu navegador o incrustarla como recurso embebido en Genially.</div>
+  </div>
+</footer>
+<button id="toTop" aria-label="Volver arriba">↑</button>
+
+<div class="modal" id="m-libertad"><div class="panel"><h3>Libertad</h3><p>Derechos naturales y civiles; fin del poder absoluto. <em>Cita</em>: “Ningún hombre tiene autoridad natural sobre su semejante” (Rousseau).</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-igualdad"><div class="panel"><h3>Igualdad</h3><p>Igualdad ante la ley; eliminación de privilegios estamentales. <em>Cita</em>: “La ley debe ser la misma para todos” (DDHC, 1789).</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-fraternidad"><div class="panel"><h3>Fraternidad</h3><p>Solidaridad cívica y bien común. La ciudadanía como comunidad política.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-poderes"><div class="panel"><h3>Separación de poderes</h3><p>División del poder en ejecutivo, legislativo y judicial para evitar abusos (Montesquieu). Inspiró constituciones modernas.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-soberania"><div class="panel"><h3>Soberanía popular</h3><p>La autoridad política emana del pueblo (Rousseau); fundamento del gobierno representativo.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-impacto"><div class="panel"><h3>Impacto de la Ilustración</h3><p>Nuevas constituciones, declaraciones de derechos, expansión de la opinión pública y la prensa, educación y ciencia.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-usa"><div class="panel"><h3>1776 — Independencia de EE.UU.</h3><p>Declaración de Independencia; Constitución de 1787; república federal; separación de poderes y derechos como base del gobierno.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-francia"><div class="panel"><h3>1789 — Revolución Francesa</h3><p>Fin del Antiguo Régimen; Declaración de los Derechos del Hombre y del Ciudadano; etapas: Asamblea Constituyente, Convención, Directorio.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-napoleon"><div class="panel"><h3>1799–1815 — Era Napoleónica</h3><p>Código Civil; reformas administrativas; expansión; derrota 1814–1815. Difusión de ideas de ciudadanía y nación.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-1808"><div class="panel"><h3>1808 — Crisis en España</h3><p>Invasión napoleónica y abdicación borbónica generan vacío de poder; se cuestiona la legitimidad del gobierno en América.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-1810"><div class="panel"><h3>1810 — Juntas en América</h3><p>Se crean juntas de gobierno en nombre del rey cautivo (retroversión de la soberanía). En Nueva Granada: Santa Fe, Cartagena, etc.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-1812"><div class="panel"><h3>1812 — Constitución de Cádiz</h3><p>Reconoce derechos y representación; influye en el constitucionalismo hispanoamericano.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-1819"><div class="panel"><h3>1819–1822 — Campañas libertadoras</h3><p>Boyacá (1819) asegura la independencia en Nueva Granada; Carabobo (1821) y Pichincha (1822) consolidan procesos regionales.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+<div class="modal" id="m-1830"><div class="panel"><h3>1821–1830 — Gran Colombia</h3><p>Proyecto de república que integra territorios; tensiones entre centralismo y federalismo; disolución en 1830.</p><div class="actions"><button class="btn close">Cerrar</button></div></div></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // 1. Manejo de Modales
+  const modalTriggers = document.querySelectorAll('[data-modal]');
+  const modals = document.querySelectorAll('.modal');
+  
+  modalTriggers.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const modalId = btn.getAttribute('data-modal');
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('active');
+        document.body.classList.add('modal-open'); // Bloquea el scroll
+      }
+    });
+  });
+
+  const closeModal = (modal) => {
+    modal.classList.remove('active');
+    document.body.classList.remove('modal-open'); // Desbloquea el scroll
+  };
+
+  modals.forEach(modal => {
+    // Cerrar al hacer clic en el botón "Cerrar"
+    const closeBtn = modal.querySelector('.close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => closeModal(modal));
+    }
+    // Cerrar al hacer clic en el fondo oscuro
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal(modal);
+      }
+    });
+  });
+  
+  // Cerrar modales con la tecla Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === "Escape") {
+      const activeModal = document.querySelector('.modal.active');
+      if (activeModal) {
+        closeModal(activeModal);
+      }
+    }
+  });
+
+
+  // 2. Interruptor del Mapa (Toggle)
+  const mapSwitch = document.getElementById('mapSwitch');
+  const beforeImg = document.getElementById('mapBefore');
+  const afterImg = document.getElementById('mapAfter');
+
+  if (mapSwitch && beforeImg && afterImg) {
+    mapSwitch.addEventListener('click', () => {
+      mapSwitch.classList.toggle('active');
+      const isAfter = mapSwitch.classList.contains('active');
+      
+      // Actualiza el atributo ARIA para accesibilidad
+      mapSwitch.setAttribute('aria-checked', isAfter);
+      
+      // Muestra la imagen correspondiente
+      beforeImg.style.display = isAfter ? 'none' : 'block';
+      afterImg.style.display = isAfter ? 'block' : 'none';
+    });
+  }
+
+
+  // 3. Botón "Volver Arriba"
+  const toTop = document.getElementById('toTop');
+  if (toTop) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        toTop.classList.add('show');
+      } else {
+        toTop.classList.remove('show');
+      }
+    });
+    toTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+});
+</script>
+</body>
+</html>
